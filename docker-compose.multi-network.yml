@@ -1,0 +1,80 @@
+# Docker Compose - Multiple Networks Configuration
+# Demonstrates network isolation and segmentation
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database (only on backend network)
+  db:
+    build: ./database
+    container_name: docker-net-db-multi
+    environment:
+      POSTGRES_DB: dockernetworking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_multi:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      # Database only accessible on backend network
+      - backend-network
+
+  # Backend API (on both networks - acts as a bridge)
+  backend:
+    build: ./backend
+    container_name: docker-net-backend-multi
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: dockernetworking
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      PORT: 5000
+    ports:
+      - "5000:5000"
+    networks:
+      # Backend can communicate with both frontend and database
+      - frontend-network
+      - backend-network
+    restart: unless-stopped
+
+  # Frontend (only on frontend network)
+  frontend:
+    build: ./frontend
+    container_name: docker-net-frontend-multi
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      # Frontend can only communicate with backend, not database directly
+      - frontend-network
+    restart: unless-stopped
+
+# Define multiple networks for segmentation
+networks:
+  frontend-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 173.21.0.0/16
+  
+  backend-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 173.22.0.0/16
+
+volumes:
+  postgres_data_multi:
+    driver: local
+

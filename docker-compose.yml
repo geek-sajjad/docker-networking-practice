@@ -1,0 +1,79 @@
+# Docker Compose - Default Bridge Network Configuration
+# This is the recommended setup for learning Docker networking
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    build: ./database
+    container_name: docker-net-db
+    # Using default bridge network (created automatically by Docker Compose)
+    # Service name 'db' becomes the hostname for DNS resolution
+    environment:
+      POSTGRES_DB: dockernetworking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      # Port mapping: host:container
+      # Access from host: localhost:5432
+      - "5432:5432"
+    volumes:
+      # Persist database data
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  # Backend API (Node.js + Express)
+  backend:
+    build: ./backend
+    container_name: docker-net-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Using service name 'db' as hostname (Docker DNS)
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: dockernetworking
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      # PORT: 5000
+    ports:
+      # Access from host: localhost:5000
+      - "5000:5000"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Frontend (Nginx)
+  frontend:
+    build: ./frontend
+    container_name: docker-net-frontend
+    depends_on:
+      - backend
+    ports:
+      # Access from host: localhost:3000
+      - "3000:80"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+# Define custom bridge network
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+
+# Define volumes
+volumes:
+  postgres_data:
+    driver: local
+

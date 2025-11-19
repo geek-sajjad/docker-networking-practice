@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Networking Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐳 Docker Networking Demo</h1>
+            <p>A simple multi-container application to learn Docker networking</p>
+        </header>
+
+        <main>
+            <section class="status-section">
+                <h2>Service Status</h2>
+                <div id="status" class="status-box">
+                    <p>Checking connection...</p>
+                </div>
+            </section>
+
+            <section class="users-section">
+                <h2>Users from Database</h2>
+                <button id="loadUsers" class="btn">Load Users</button>
+                <div id="users" class="users-list"></div>
+            </section>
+
+            <section class="add-user-section">
+                <h2>Add New User</h2>
+                <form id="userForm">
+                    <input type="text" id="userName" placeholder="Enter name" required>
+                    <input type="email" id="userEmail" placeholder="Enter email" required>
+                    <button type="submit" class="btn">Add User</button>
+                </form>
+                <div id="message" class="message"></div>
+            </section>
+
+            <section class="info-section">
+                <h2>Networking Concepts Demonstrated</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>🌉 Bridge Network</h3>
+                        <p>Default network where containers can communicate using container names as DNS</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>🔌 Port Mapping</h3>
+                        <p>Frontend: 3000, Backend: 5000, PostgreSQL: 5432</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>🔍 DNS Resolution</h3>
+                        <p>Containers resolve each other by service name (backend, db)</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>🔒 Network Isolation</h3>
+                        <p>Services on same network can communicate, others are isolated</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Backend API URL: <code id="apiUrl">http://localhost:5000</code></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
